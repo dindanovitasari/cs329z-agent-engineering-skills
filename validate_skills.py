@@ -34,13 +34,15 @@ def parse_frontmatter(content: str) -> tuple[bool, dict, str]:
     if not m:
         return False, {}, "Unclosed YAML frontmatter"
     raw = m.group(1)
-    name_m = re.search(r"^name:\s*(.+)$", raw, re.MULTILINE)
-    desc_m = re.search(r"^description:\s*(.+)$", raw, re.MULTILINE)
+    name_m = re.search(r"^name:[ \t]*(.*)$", raw, re.MULTILINE)
+    desc_m = re.search(r"^description:[ \t]*(.*)$", raw, re.MULTILINE)
     if not name_m:
         return False, {}, "Missing 'name' in frontmatter"
     if not desc_m:
         return False, {}, "Missing 'description' in frontmatter"
     name = name_m.group(1).strip().strip('"').strip("'")
+    if not name:
+        return False, {}, "Empty 'name' in frontmatter"
     desc_val = desc_m.group(1).strip()
     if desc_val in (">-", "|", ">", "|-"):
         # Multi-line YAML block: verify indented lines follow
@@ -94,6 +96,9 @@ def validate_skill(skill_dir: Path) -> tuple[bool, list[str], int]:
 
     for rel in sorted(linked_refs):
         ref_path = skill_dir / rel
+        if refs_dir.resolve() not in ref_path.resolve().parents:
+            errors.append(f"Reference link escapes references/: {rel}")
+            continue
         if not ref_path.exists():
             errors.append(f"Broken reference link: {rel}")
             continue

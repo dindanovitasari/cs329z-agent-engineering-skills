@@ -61,8 +61,10 @@ Clone this repository into your agent's skills directory:
   ```
 - **Workspace / Project-specific** (shared with a team via VCS):
   ```bash
-  git clone https://github.com/dindanovitasari/cs329z-agent-engineering-skills.git .agents/skills/cs329z-agent-engineering
+  git submodule add https://github.com/dindanovitasari/cs329z-agent-engineering-skills.git .agents/skills/cs329z-agent-engineering
   ```
+
+Teammates fetch the submodule with `git submodule update --init`.
 
 ## Attribution & Disclaimer
 
